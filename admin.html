@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>LAVENTO | لوحة التحكم</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .admin-wrap { max-width: 480px; margin: 0 auto; padding: 20px 16px 40px; }
+    .panel {
+      background: rgba(255,255,255,0.07); border: 1px solid var(--line);
+      border-radius: 16px; padding: 20px 16px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .panel h2 { color: var(--gold); font-size: 1.2rem; }
+    .panel label { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; }
+    .panel input {
+      padding: 12px; border-radius: 10px; border: 1px solid var(--line);
+      background: rgba(255,255,255,0.08); color: var(--cream); font-size: 1rem; direction: ltr; text-align: left;
+    }
+    .msg { font-size: 0.85rem; min-height: 1.2em; color: #fda4af; }
+    .dash-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .dash-head h2 { color: var(--gold); font-size: 1.2rem; }
+    .small-btn {
+      background: none; border: 1px solid var(--line); color: var(--cream);
+      border-radius: 10px; padding: 6px 12px; font-family: inherit; font-size: 0.85rem;
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat-card {
+      background: rgba(255,255,255,0.07); border: 1px solid var(--line);
+      border-radius: 16px; padding: 16px 10px; text-align: center;
+    }
+    .stat-icon { font-size: 1.8rem; }
+    .stat-num { color: var(--gold); font-size: 2rem; font-weight: 800; margin: 4px 0; }
+    .stat-label { font-size: 0.85rem; opacity: 0.8; }
+    .soon { opacity: 0.45; }
+    .section { margin-top: 22px; }
+    .section-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .section-head h3 { color: var(--gold); font-size: 1.05rem; }
+    .panel select, .panel textarea {
+      padding: 12px; border-radius: 10px; border: 1px solid var(--line);
+      background: rgba(255,255,255,0.08); color: var(--cream); font-size: 1rem; font-family: inherit;
+    }
+    .panel select option { color: #1e0b36; }
+    .panel textarea { min-height: 70px; resize: vertical; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row2 label { min-width: 0; }
+    .panel input:not([type=checkbox]), .panel select, .panel textarea { width: 100%; min-width: 0; }
+    .check { flex-direction: row !important; align-items: center; gap: 8px !important; }
+    .check input { width: 20px; height: 20px; }
+    .hint { font-size: 0.75rem; opacity: 0.65; }
+    .form-actions { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+    .admin-list { display: flex; flex-direction: column; gap: 8px; }
+    .admin-item {
+      background: rgba(255,255,255,0.07); border: 1px solid var(--line);
+      border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px;
+    }
+    .admin-item.off { opacity: 0.55; }
+    .item-top { display: flex; justify-content: space-between; gap: 8px; }
+    .item-top strong { font-size: 0.95rem; }
+    .item-meta { font-size: 0.8rem; opacity: 0.8; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+    .item-meta del { opacity: 0.6; }
+    .tag { font-size: 0.7rem; font-weight: 800; padding: 2px 8px; border-radius: 8px; white-space: nowrap; align-self: flex-start; }
+    .tag-on { background: #16a34a; color: #fff; }
+    .tag-off { background: #6b7280; color: #fff; }
+    .tag-out { background: #e11d48; color: #fff; }
+    .item-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .item-actions button { padding: 6px 4px; font-size: 0.75rem; }
+    .btn-danger { background: transparent; color: #fda4af; border: 1px solid #fda4af; }
+    .cat-toggles { display: flex; flex-direction: column; gap: 8px; }
+    .cat-toggle {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(255,255,255,0.07); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+    }
+    .switch { position: relative; width: 50px; height: 28px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: #6b7280; border-radius: 28px; transition: 0.2s; }
+    .slider::before {
+      content: ""; position: absolute; width: 22px; height: 22px; top: 3px; right: 3px;
+      background: #fff; border-radius: 50%; transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--gold); }
+    .switch input:checked + .slider::before { transform: translateX(-22px); }
+    .store-link { display: block; text-align: center; margin-top: 18px; color: var(--gold); font-size: 0.9rem; }
+    .img-pick {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      border: 1px dashed var(--gold); border-radius: 12px; padding: 14px;
+      color: var(--gold); font-weight: 800; cursor: pointer;
+    }
+    .img-pick input { display: none; }
+    .img-preview { display: flex; align-items: center; gap: 10px; }
+    .img-preview img { width: 90px; height: 90px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
+    .thumb { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; flex-shrink: 0; background: rgba(0,0,0,0.25); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; }
+    .item-head { display: flex; gap: 10px; align-items: center; min-width: 0; }
+    .stat-num { color: var(--gold); font-size: 1.6rem; font-weight: 800; margin: 4px 0; word-break: break-all; }
+    .filters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+    .filter-btn {
+      background: none; border: 1px solid var(--line); color: var(--cream);
+      border-radius: 10px; padding: 8px 2px; font-family: inherit; font-size: 0.75rem; font-weight: 700;
+    }
+    .filter-btn.active { background: var(--gold); color: var(--purple-dark); border-color: var(--gold); }
+    .order-items { font-size: 0.82rem; display: flex; flex-direction: column; gap: 2px;
+      background: rgba(0,0,0,0.2); border-radius: 8px; padding: 8px; }
+    .order-total { color: var(--gold); font-weight: 800; }
+    .order-customer { font-size: 0.82rem; display: flex; flex-direction: column; gap: 2px; }
+    .order-customer a { color: var(--gold); }
+    .tag-pending { background: #f59e0b; color: #1e0b36; }
+    .order-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .order-actions button { padding: 8px 4px; font-size: 0.8rem; }
+    .admin-wrap:has(.admin-layout:not([hidden])) { max-width: 900px; padding: 0; }
+    .admin-layout { display: grid; grid-template-columns: 78px 1fr; min-height: calc(100vh - 70px); }
+    .admin-side {
+      background: rgba(0,0,0,0.2); border-left: 1px solid var(--line);
+      padding: 12px 6px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .side-link {
+      position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      padding: 10px 4px; border-radius: 12px; border: none; background: none;
+      color: var(--cream); font-family: inherit; cursor: pointer;
+    }
+    .side-link span { font-size: 1.5rem; }
+    .side-link small { font-size: 0.72rem; font-weight: 700; }
+    .side-link.active { background: rgba(245,197,66,0.18); color: var(--gold); }
+    .side-link.logout { margin-top: auto; opacity: 0.75; }
+    .side-link .badge { top: 4px; left: calc(50% + 8px); }
+    .admin-main { padding: 16px 12px 40px; min-width: 0; }
+    .view-h { color: var(--gold); font-size: 1.1rem; margin-bottom: 12px; }
+    @media (min-width: 768px) {
+      .admin-layout { grid-template-columns: 200px 1fr; }
+      .side-link { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 12px; }
+      .side-link small { font-size: 0.95rem; }
+    }
+  </style>
+</head>
+<body>
+<script>
+window.onerror = function (msg, file, line) {
+  document.body.insertAdjacentHTML("afterbegin",
+    '<p style="background:#c00;color:#fff;padding:12px;direction:ltr;font-size:14px">❌ ' +
+    msg + " — " + (file || "").split("/").pop() + " : " + line + "</p>");
+};
+</script>
+  <header class="header">
+    <span class="logo">
+      <svg class="logo-icon" viewBox="0 0 48 48" aria-hidden="true">
+        <path d="M16 15 V11 a8 8 0 0 1 16 0 V15" fill="none" stroke="#f5c542" stroke-width="3" stroke-linecap="round"/>
+        <rect x="7" y="15" width="34" height="29" rx="6" fill="#f5c542"/>
+        <text x="24" y="37" text-anchor="middle" font-size="18" font-weight="800" fill="#3b1366" font-family="Arial">L</text>
+      </svg>
+      <span class="logo-text">LAVENTO</span>
+    </span>
+  </header>
+
+  <div class="admin-wrap">
+
+    <p id="loading" class="status">⏳ جاري التحميل...</p>
+
+    <form id="loginBox" class="panel" hidden>
+      <h2>🔐 دخول صاحب المتجر</h2>
+      <label>الإيميل<input id="email" type="email" autocomplete="username" required></label>
+      <label>كلمة السر<input id="password" type="password" autocomplete="current-password" required></label>
+      <p id="loginMsg" class="msg"></p>
+      <button id="loginBtn" class="btn btn-gold" type="submit">دخول</button>
+            <button id="forgotBtn" type="button" style="background:none;border:none;color:#f5c542;text-decoration:underline;font:inherit;margin-top:12px;cursor:pointer;width:100%">🔑 نسيت كلمة السر؟</button>
+    </form>
+
+    <section id="dashboard" class="admin-layout" hidden>
+
+      <aside class="admin-side">
+        <button class="side-link active" data-panel="home" type="button"><span>📊</span><small>الرئيسية</small></button>
+        <button class="side-link" data-panel="orders" type="button"><span>🧾</span><small>الطلبات</small><b id="ordersBadge" class="badge" hidden>0</b></button>
+        <button class="side-link" data-panel="products" type="button"><span>📦</span><small>المنتجات</small></button>
+        <button class="side-link" data-panel="categories" type="button"><span>🗂️</span><small>الأصناف</small></button>
+        <button id="logoutBtn" class="side-link logout" type="button"><span>🚪</span><small>خروج</small></button>
+      </aside>
+
+      <div class="admin-main">
+
+        <div class="panel-view" data-view="home">
+          <h3 class="view-h">📊 نظرة عامة</h3>
+          <div class="stats-grid">
+            <div class="stat-card"><div class="stat-icon">👁️</div><div id="visitorsCount" class="stat-num">—</div><div class="stat-label">عدد الزوار</div></div>
+            <div class="stat-card"><div class="stat-icon">🛍️</div><div id="buyersCount" class="stat-num">—</div><div class="stat-label">طلبات مؤكدة</div></div>
+            <div class="stat-card"><div class="stat-icon">🆕</div><div id="pendingCount" class="stat-num">—</div><div class="stat-label">طلبات جديدة</div></div>
+            <div class="stat-card"><div class="stat-icon">💰</div><div id="salesTotal" class="stat-num">—</div><div class="stat-label">المبيعات المؤكدة</div></div>
+          </div>
+          <p id="dashMsg" class="msg"></p>
+          <button id="refreshBtn" class="btn btn-outline" type="button">🔄 تحديث الأرقام</button>          <button id="resetVisitsBtn" class="btn btn-outline" type="button" style="margin-top:10px">🧹 تصفير عدّاد الزوار</button>
+        </div>
+
+        <div class="panel-view" data-view="orders" hidden>
+          <div class="section-head"><h3>🧾 الطلبات</h3></div>
+          <div class="filters">
+            <button class="filter-btn active" data-filter="pending" type="button">🆕 جديدة</button>
+            <button class="filter-btn" data-filter="confirmed" type="button">✅ مؤكدة</button>
+            <button class="filter-btn" data-filter="cancelled" type="button">❌ ملغية</button>
+            <button class="filter-btn" data-filter="all" type="button">الكل</button>
+          </div>
+          <div id="ordersList" class="admin-list"></div>
+        </div>
+                <div class="panel-view" data-view="products" hidden>
+          <div class="section-head">
+            <h3>📦 المنتجات (<span id="productsCount">0</span>)</h3>
+            <button id="newProductBtn" class="small-btn" type="button">➕ منتج جديد</button>
+          </div>
+
+          <form id="productForm" class="panel" hidden>
+            <h2 id="formTitle">➕ منتج جديد</h2>
+            <label>اسم المنتج<input id="pName" required maxlength="80"></label>
+            <label>الصنف
+              <select id="pCategory" required>
+                <option value="phones">📱 الهواتف</option>
+                <option value="clothes">👕 الملابس</option>
+                <option value="electronics">🎧 الإلكترونيات</option>
+                <option value="appliances">🔌 الأجهزة الكهربائية</option>
+                <option value="accessories">⌚ الإكسسوارات</option>
+              </select>
+            </label>
+            <label>الوصف والمواصفات<textarea id="pDesc" maxlength="300" placeholder="مثال: 128 جيجا، أزرق"></textarea></label>
+            <label class="img-pick">📷 اختار صورة المنتج<input id="pImage" type="file" accept="image/*"></label>
+            <div id="imgPreviewBox" class="img-preview" hidden>
+              <img id="imgPreview" alt="معاينة الصورة">
+              <button id="removeImgBtn" class="small-btn" type="button">🗑️ شيل الصورة</button>
+            </div>
+            <div class="row2">
+              <lab>السعر الحالي ا ₪<input id="pPrice" type="number" inputmode="decimal" min="0" step="0.01" required></lab>
+              <label>السعر قبل الخصم ₪<input id="pOldPrice" type="number" inputmode="decimal" min="0" step="0.01"></label>
+            </div>
+            <p class="hint">💡 السعر قبل الخصم اختياري. إذا عبّيته بيطلع مشطوب مع نسبة الخصم.</p>
+            <label>الكمية المتوفرة<input id="pStock" type="number" inputmode="numeric" min="0" step="1" required></label>
+            <label class="check"><input id="pActive" type="checkbox" checked> المنتج مفعّل (ظاهر للبيع)</label>
+            <p id="formMsg" class="msg"></p>
+            <div class="form-actions">
+              <button id="saveBtn" class="btn btn-gold" type="submit">💾 حفظ المنتج</button>
+              <button id="cancelBtn" class="btn btn-outline" type="button">إلغاء</button>
+            </div>
+          </form>
+
+          <div id="productsList" class="admin-list"></div>
+        </div>
+
+        <div class="panel-view" data-view="categories" hidden>
+          <div class="section-head"><h3>🗂️ إظهار الأصناف للعملاء</h3></div>
+          <div id="catToggles" class="cat-toggles"></div>
+          <p id="catMsg" class="msg"></p>
+        </div>
+
+      </div>
+    </section>
+
+    <a class="store-link" href="index.html">← الذهاب للمتجر</a>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="admin.js"></script>
+</body>
+                                                                                                                </html>
