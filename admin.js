@@ -612,8 +612,7 @@ function returnOrder(o, btn) {
       });
     });
     t.update(ordersRef.doc(o.id), {
-      "auth/invalid-email"
-        ? "❌ الإيميل مكتوب غلط"status: "cancelled",
+      status: "cancelled",
       cancelledAt: firebase.firestore.FieldValue.serverTimestamp()
     });
   })
