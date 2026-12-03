@@ -3,12 +3,98 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LAVENTO | تسوّق بأناقة</title>١
+  <title>LAVENTO | تسوّق بأناقة</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+  <!-- ===== 🌟 شاشة الترحيب (بتظهر 10 ثواني ثم المتجر) ===== -->
+  <div id="welcomeSplash" class="splash" role="dialog" aria-label="أهلاً بك في LAVENTO">
+    <div class="splash-inner">
+      <div class="splash-art" data-photo="welcome.webp">
+        <span class="splash-float f1" aria-hidden="true">👗</span>
+        <span class="splash-float f2" aria-hidden="true">👟</span>
+        <span class="splash-float f3" aria-hidden="true">💄</span>
+        <span class="splash-float f4" aria-hidden="true">📱</span>
+        <span class="splash-float f5" aria-hidden="true">🎁</span>
+        <span class="splash-float f6" aria-hidden="true">⌚</span>
+        <svg class="splash-svg" viewBox="0 0 320 300" aria-hidden="true">
+          <ellipse cx="160" cy="288" rx="120" ry="9" fill="rgba(0,0,0,0.35)"/>
+          <g class="sp-boxes">
+            <rect x="14" y="236" width="62" height="50" rx="6" fill="#ec6aa0"/><rect x="40" y="236" width="10" height="50" fill="#f5c542"/>
+            <rect x="26" y="196" width="46" height="40" rx="6" fill="#4cc9c0"/><rect x="44" y="196" width="8" height="40" fill="#f5c542"/>
+            <rect x="244" y="232" width="64" height="54" rx="6" fill="#8b5cf6"/><rect x="270" y="232" width="10" height="54" fill="#f5c542"/>
+            <rect x="256" y="194" width="44" height="38" rx="6" fill="#f08a4b"/><rect x="274" y="194" width="8" height="38" fill="#f5c542"/>
+            <path d="M82 262 Q92 236 102 262" fill="none" stroke="#c4b5fd" stroke-width="3"/><rect x="78" y="260" width="30" height="28" rx="4" fill="#d4a017"/>
+            <path d="M214 262 Q224 236 234 262" fill="none" stroke="#c4b5fd" stroke-width="3"/><rect x="210" y="260" width="30" height="28" rx="4" fill="#ec6aa0"/>
+          </g>
+          <g class="sp-person">
+            <rect x="135" y="215" width="16" height="68" rx="7" fill="#5b21b6"/>
+            <rect x="169" y="215" width="16" height="68" rx="7" fill="#5b21b6"/>
+            <ellipse cx="143" cy="285" rx="13" ry="5" fill="#d4a017"/><ellipse cx="177" cy="285" rx="13" ry="5" fill="#d4a017"/>
+            <rect x="118" y="128" width="84" height="100" rx="28" fill="#f5c542"/>
+            <rect x="156" y="136" width="8" height="70" rx="4" fill="#d4a017"/>
+            <line x1="124" y1="150" x2="92" y2="194" stroke="#f5c542" stroke-width="15" stroke-linecap="round"/>
+            <line x1="196" y1="150" x2="228" y2="194" stroke="#f5c542" stroke-width="15" stroke-linecap="round"/>
+            <circle cx="160" cy="92" r="31" fill="#f1c27d"/>
+            <path d="M128 88 Q130 56 160 56 Q190 56 192 88 Q180 70 160 72 Q140 70 128 88 Z" fill="#4a2a18"/>
+            <circle cx="149" cy="96" r="3.6" fill="#2a0f4a"/><circle cx="171" cy="96" r="3.6" fill="#2a0f4a"/>
+            <circle cx="142" cy="106" r="4.5" fill="#f4a3a3" opacity="0.7"/><circle cx="178" cy="106" r="4.5" fill="#f4a3a3" opacity="0.7"/>
+            <path d="M148 108 Q160 120 172 108" fill="none" stroke="#2a0f4a" stroke-width="2.8" stroke-linecap="round"/>
+            <rect x="80" y="172" width="160" height="46" rx="10" fill="#3b1366" stroke="#f5c542" stroke-width="3"/>
+            <text x="160" y="203" text-anchor="middle" font-size="20" font-weight="800" fill="#f5c542" font-family="Arial" letter-spacing="2">LAVENTO</text>
+            <circle cx="88" cy="196" r="9" fill="#f1c27d"/><circle cx="232" cy="196" r="9" fill="#f1c27d"/>
+          </g>
+        </svg>
+      </div>
+      <h2 class="splash-title">أهلاً وسهلاً بك زائرنا الكريم 🌟</h2>
+      <p class="splash-text">أنت الآن في متجر <strong>LAVENTO</strong>، حيث تجد كل ما تبحث عنه في مكان واحد.</p>
+      <p class="splash-wish">نتمنى لك تجربة تسوّق ممتعة! 💜</p>
+      <div class="splash-bar"><span id="splashBar"></span></div>
+      <button id="splashSkip" class="splash-skip" type="button">ادخل المتجر الآن ←</button>
+    </div>
+  </div>
+  <script>
+  // 🌟 شاشة الترحيب: بتظهر 10 ثواني (مرة وحدة لكل زيارة)، ومستقلة تماماً عن باقي المتجر
+  (function () {
+    var SPLASH_MS = 10000; // مدة العرض بالميلي ثانية
+    var box = document.getElementById("welcomeSplash");
+    if (!box) return;
+    try { if (sessionStorage.getItem("lavento_splash")) { box.remove(); return; } } catch (e) {}
+    document.body.classList.add("splash-open");
+
+    // لو في صورة حقيقية (رابط داخل data-photo) بتنعرض بدل الرسمة
+    var art = box.querySelector(".splash-art");
+    var photo = art && art.getAttribute("data-photo");
+    if (photo) {
+      var img = new Image();
+      img.className = "splash-photo";
+      img.alt = "أهلاً بك في LAVENTO";
+      art.classList.add("has-photo");
+      img.onerror = function () { art.classList.remove("has-photo"); img.remove(); };
+      art.insertBefore(img, art.firstChild);
+      img.src = photo;
+    }
+
+    var bar = document.getElementById("splashBar");
+    bar.style.transition = "width " + SPLASH_MS + "ms linear";
+    requestAnimationFrame(function () { requestAnimationFrame(function () { bar.style.width = "100%"; }); });
+
+    var done = false;
+    function closeSplash() {
+      if (done) return;
+      done = true;
+      try { sessionStorage.setItem("lavento_splash", "1"); } catch (e) {}
+      box.classList.add("out");
+      setTimeout(function () { box.remove(); document.body.classList.remove("splash-open"); }, 500);
+    }
+    document.getElementById("splashSkip").addEventListener("click", closeSplash);
+    setTimeout(closeSplash, SPLASH_MS);
+  })();
+  </script>
+
 
   <!-- ===== الهيدر ===== -->
   <header class="header">
@@ -24,52 +110,59 @@
 
   <div class="layout">
 
-    <!-- ===== الشريط الجانبي: الأصناف ===== -->
-    <aside class="sidebar">
-      <p class="sidebar-title">الأصناف</p>
-      <nav class="cat-list">
-        <a href="#" class="cat-link" data-cat="phones"><span class="cat-icon">📱</span><span class="cat-name">الهواتف</span></a>
-        <a href="#" class="cat-link" data-cat="clothes"><span class="cat-icon">👕</span><span class="cat-name">الملابس</span></a>
-        <a href="#" class="cat-link" data-cat="electronics"><span class="cat-icon">🎧</span><span class="cat-name">الإلكترونيات</span></a>
-        <a href="#" class="cat-link" data-cat="appliances"><span class="cat-icon">🔌</span><span class="cat-name">الأجهزة الكهربائية</span></a>
-        <a href="#" class="cat-link" data-cat="accessories"><span class="cat-icon">⌚</span><span class="cat-name">الإكسسوارات</span></a>
-      </nav>
-    </aside>
 
     <main class="main">
 
       <!-- 🏠 الرئيسية -->
       <section id="view-home" class="view home-view">
-        <div class="bubble">أهلاً وسهلاً في LAVENTO 👋<br>اختار صنف من القائمة وابدأ التسوق</div>
-        <svg class="shopper" viewBox="0 0 200 260" aria-label="شخص يرحب بك ويحمل أكياس تسوق">
-          <ellipse cx="100" cy="250" rx="45" ry="7" fill="rgba(0,0,0,0.35)"/>
-          <g class="person">
-            <rect x="83" y="175" width="14" height="65" rx="6" fill="#5b21b6"/>
-            <rect x="103" y="175" width="14" height="65" rx="6" fill="#5b21b6"/>
-            <ellipse cx="88" cy="242" rx="11" ry="5" fill="#d4a017"/>
-            <ellipse cx="112" cy="242" rx="11" ry="5" fill="#d4a017"/>
-            <rect x="70" y="105" width="60" height="80" rx="22" fill="#f5c542"/>
-            <rect x="96" y="112" width="8" height="60" rx="4" fill="#d4a017"/>
-            <g class="wave-arm">
-              <rect x="126" y="70" width="12" height="50" rx="6" fill="#f5c542"/>
-              <circle cx="132" cy="66" r="9" fill="#f1c27d"/>
-            </g>
-            <rect x="62" y="112" width="12" height="52" rx="6" fill="#f5c542"/>
-            <path d="M34 186 Q44 170 54 186" fill="none" stroke="#d4a017" stroke-width="3"/>
-            <rect x="28" y="185" width="30" height="34" rx="4" fill="#d4a017"/>
-            <path d="M54 176 Q66 158 78 176" fill="none" stroke="#c4b5fd" stroke-width="3"/>
-            <rect x="49" y="175" width="34" height="40" rx="4" fill="#8b5cf6"/>
-            <text x="66" y="201" text-anchor="middle" font-size="14" font-weight="800" fill="#f5c542" font-family="Arial">L</text>
-            <circle cx="68" cy="166" r="8" fill="#f1c27d"/>
-            <circle cx="100" cy="75" r="28" fill="#f1c27d"/>
-            <path d="M72 72 Q74 44 100 44 Q126 44 128 72 Q118 56 100 58 Q82 56 72 72 Z" fill="#6b3e26"/>
-            <circle cx="90" cy="76" r="3.5" fill="#2a0f4a"/>
-            <circle cx="110" cy="76" r="3.5" fill="#2a0f4a"/>
-            <circle cx="84" cy="86" r="4" fill="#f4a3a3" opacity="0.7"/>
-            <circle cx="116" cy="86" r="4" fill="#f4a3a3" opacity="0.7"/>
-            <path d="M90 88 Q100 97 110 88" fill="none" stroke="#2a0f4a" stroke-width="2.5" stroke-linecap="round"/>
-          </g>
-        </svg>
+        <div class="hero">
+          <div class="hero-glow hero-glow-1"></div>
+          <div class="hero-glow hero-glow-2"></div>
+          <svg class="hero-logo" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M16 15 V11 a8 8 0 0 1 16 0 V15" fill="none" stroke="#f5c542" stroke-width="3" stroke-linecap="round"/>
+            <rect x="7" y="15" width="34" height="29" rx="6" fill="#f5c542"/>
+            <text x="24" y="37" text-anchor="middle" font-size="18" font-weight="800" fill="#3b1366" font-family="Arial">L</text>
+          </svg>
+          <span class="hero-badge">✨ متجر LAVENTO الإلكتروني</span>
+          <h1 class="hero-title">تسوّق بأناقة،<span>كل ما تحتاجه بمكان واحد</span></h1>
+          <p class="hero-sub">أصناف متنوعة من العناية والأزياء والإلكترونيات ومستلزمات المنزل، وأسعار واضحة بالشيكل ₪</p>
+          <div class="hero-actions">
+            <button id="heroShop" class="btn btn-gold" type="button">🛍️ تسوّق الآن</button>
+            <button id="heroSearch" class="btn btn-ghost" type="button">🔍 ابحث عن منتج</button>
+          </div>
+        </div>
+
+        <div class="trust">
+          <div class="trust-item"><span>💬</span>اطلب بسهولة عبر واتساب</div>
+          <div class="trust-item"><span>💳</span>الدفع مباشر مع الموظف</div>
+          <div class="trust-item"><span>₪</span>أسعار واضحة بالشيكل</div>
+        </div>
+
+        <h2 id="catGridTitle" class="grid-title">🗂️ تصفّح الأصناف</h2>
+        <div id="catGrid" class="cat-grid"></div>
+
+        <div class="features" role="list">
+          <article class="feature-card" role="listitem">
+            <span class="feature-icon" aria-hidden="true">🚚</span>
+            <h3>توصيل الطلبات</h3>
+            <p>نوصل طلبك حتى باب البيت.</p>
+          </article>
+          <article class="feature-card" role="listitem">
+            <span class="feature-icon" aria-hidden="true">🔒</span>
+            <h3>تسوق بثقة</h3>
+            <p>نحرص على حماية بياناتك.</p>
+          </article>
+          <article class="feature-card" role="listitem">
+            <span class="feature-icon" aria-hidden="true">💬</span>
+            <h3>خدمة العملاء</h3>
+            <p>نحن هنا لمساعدتك.</p>
+          </article>
+          <article class="feature-card" role="listitem">
+            <span class="feature-icon" aria-hidden="true">💳</span>
+            <h3>خيارات الدفع</h3>
+            <p>طرق دفع تناسبك.</p>
+          </article>
+        </div>
       </section>
 
       <!-- 🗂️ منتجات الصنف -->
@@ -93,7 +186,7 @@
         <h2 class="view-title">🛒 سلتك</h2>
         <div id="cartList" class="cart-list"></div>
         <div class="cart-footer">
-                    <div class="cart-total-row"><span>الإجمالي:</span><strong id="cartTotal">0 ₪</strong></div>
+          <div class="cart-total-row"><span>الإجمالي:</span><strong id="cartTotal">0 ₪</strong></div>
           <button id="checkoutBtn" class="btn btn-gold" type="button" disabled>✅ إتمام الطلب</button>
         </div>
       </section>
@@ -107,8 +200,8 @@
       <button id="closeModal" class="modal-close" type="button" aria-label="إغلاق">✕</button>
       <h3 class="modal-title">إتمام الطلب</h3>
       <div id="orderSummary" class="order-summary"></div>
-          <label>الاسم<input id="custName" required maxlength="60"></label>
-            <label>رقم الجوال<input id="custPhone" type="tel" inputmode="numeric" required minlength="10" maxlength="10" pattern="05[0-9]{8}" title="رقم الجوال لازم يكون 10 أرقام ويبدأ بـ 05" placeholder="05xxxxxxxx"></label>
+      <label>الاسم<input id="custName" required maxlength="60"></label>
+      <label>رقم الجوال<input id="custPhone" type="tel" inputmode="numeric" required minlength="10" maxlength="10" pattern="05[0-9]{8}" title="رقم الجوال لازم يكون 10 أرقام ويبدأ بـ 05" placeholder="05xxxxxxxx"></label>
       <label>العنوان<input id="custAddress" required maxlength="200"></label>
       <p class="pay-note">💳 الدفع مباشر مع الموظف عبر واتساب</p>
       <button class="btn btn-gold" type="submit">💬 إرسال الطلب على واتساب</button>
@@ -130,8 +223,9 @@
   <footer class="footer">© 2026 LAVENTO — تسوّق بأناقة ✨</footer>
 
   <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore-compat.js"></script>
-<script src="firebase-config.js"></script>
-<script src="app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="app.js"></script>
 </body>
-              </html>
+  </html>
+              
