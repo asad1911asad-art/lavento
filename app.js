@@ -28,29 +28,17 @@ const CATEGORIES = {
   accessories: { name: "الإكسسوارات", icon: "💎" }
 };
 
-// 🗂️ بناء قائمة الأصناف الجانبية من القائمة أعلاه
-const catList = document.querySelector(".cat-list");
-catList.innerHTML = "";
+// 🗂️ بناء شبكة الأصناف (مربعات) من القائمة أعلاه
+const catGrid = document.querySelector("#catGrid");
+catGrid.innerHTML = "";
 Object.entries(CATEGORIES).forEach(([key, c]) => {
   const a = document.createElement("a");
   a.href = "#";
   a.className = "cat-link";
   a.dataset.cat = key;
   a.innerHTML = `<span class="cat-icon">${c.icon}</span><span class="cat-name">${c.name}</span>`;
-  catList.append(a);
+  catGrid.append(a);
 });
-// ⬇️ سهم بيبين إنه في أصناف تحت، وبيختفي لما توصل آخر القائمة
-(function () {
-  const side = document.querySelector(".sidebar");
-  const more = document.createElement("div");
-  more.className = "cat-more";
-  more.textContent = "▼";
-  side.append(more);
-  const check = () => more.classList.toggle("hide", side.scrollTop + side.clientHeight >= side.scrollHeight - 10);
-  side.addEventListener("scroll", check);
-  window.addEventListener("resize", check);
-  check();
-})();
 
 // ===== 🧰 أدوات صغيرة =====
 const $ = (s) => document.querySelector(s);
@@ -476,7 +464,9 @@ function countVisit() {
   // 👑 صاحب المتجر (دخل اللوحة من هالجهاز) ما بينعدّ
   try {
     if (localStorage.getItem("lavento_owner")) return;
-  } catch (e) { /* مش مشكلة */ }  // نفس الزائر بنفس الجلسة ما ينعدّ مرتين
+  } catch (e) { /* مش مشكلة */ }
+
+  // نفس الزائر بنفس الجلسة ما ينعدّ مرتين
   try {
     if (sessionStorage.getItem("lavento_visited")) return;
   } catch (e) { /* مش مشكلة */ }
@@ -531,6 +521,7 @@ db.collection("settings").doc("categories").onSnapshot(
   },
   () => { /* إذا فشل، كل الأصناف بتضل ظاهرة */ }
 );
+
 // 📞 تحويل الأرقام العربية (٠١٢) لإنجليزية (012) وشيل أي شي مش رقم
 $("#custPhone").addEventListener("input", (e) => {
   e.target.value = e.target.value
@@ -539,3 +530,12 @@ $("#custPhone").addEventListener("input", (e) => {
     .replace(/\D/g, "")
     .slice(0, 10);
 });
+
+// ===== 🏠 بنر الرئيسية: الأزرار =====
+document.querySelector("#heroShop").addEventListener("click", () => {
+  document.querySelector("#catGridTitle").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+document.querySelector("#heroSearch").addEventListener("click", () => {
+  document.querySelector('.nav-item[data-tab="search"]').click();
+});
+                           
