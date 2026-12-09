@@ -455,6 +455,39 @@ document.querySelectorAll(".nav-item").forEach((item) => {
 updateBadge();
 
 // ===== 📊 عدّاد الزوار =====
+// ===== 📍 من وين اجا الزائر؟ (?src=instagram ...) =====
+const SOURCES = ["instagram", "facebook", "tiktok", "whatsapp", "telegram", "youtube", "twitter", "snapchat", "qr"];
+
+function detectSource() {
+  let src = "";
+  try { src = (new URLSearchParams(location.search).get("src") || "").toLowerCase().trim(); } catch (e) {}
+  if (src === "ig" || src === "insta") src = "instagram";
+  if (src === "fb") src = "facebook";
+  if (src === "tt") src = "tiktok";
+  if (src === "wa") src = "whatsapp";
+  if (src) return SOURCES.includes(src) ? src : "other";
+  // بدون علامة: نحاول من الموقع اللي جاب الزائر (مش دايماً بيتوفر)
+  let host = "";
+  try { host = new URL(document.referrer).hostname; } catch (e) {}
+  if (/instagram/.test(host)) return "instagram";
+  if (/facebook|fb\.com|fb\.me/.test(host)) return "facebook";
+  if (/tiktok/.test(host)) return "tiktok";
+  if (/whatsapp|wa\.me/.test(host)) return "whatsapp";
+  if (/t\.me|telegram/.test(host)) return "telegram";
+  if (/youtube|youtu\.be/.test(host)) return "youtube";
+  if (/twitter|t\.co|x\.com/.test(host)) return "twitter";
+  return "direct";
+}
+
+function countSource() {
+  const key = detectSource();
+  const ref = db.collection("sources").doc(key);
+  ref.update({ n: firebase.firestore.FieldValue.increment(1) }).catch((err) => {
+    // أول زيارة من هالمصدر: ننشئ العدّاد
+    if (err && err.code === "not-found") ref.set({ n: 1 }).catch(() => {});
+  });
+}
+
 function countVisit() {
   if (typeof db === "undefined") {
     toast("⚠️ Firebase مش متصل");
@@ -475,6 +508,7 @@ function countVisit() {
     .update({ visits: firebase.firestore.FieldValue.increment(1) })
     .then(() => {
       try { sessionStorage.setItem("lavento_visited", "1"); } catch (e) {}
+      countSource();
     })
     .catch(() => { /* ما بنزعج الزبون بأخطاء العدّاد */ });
 }
@@ -538,4 +572,3 @@ document.querySelector("#heroShop").addEventListener("click", () => {
 document.querySelector("#heroSearch").addEventListener("click", () => {
   document.querySelector('.nav-item[data-tab="search"]').click();
 });
-                           
